@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Barryvdh\Dompdf\Facade\Pdf;
 use App\Models\Finance;
 use App\Models\Category;
 use Illuminate\Http\Request;
@@ -88,4 +89,16 @@ class FinanceController extends Controller
         $finance->delete();
         return redirect()->route('finances.index');
     }
+       // Generuoja ir atsisiunčia PDF ataskaitą
+   public function exportPdf()
+{
+    $finances = Finance::all();
+    $totalIncome = Finance::where('type', 'income')->sum('amount');
+    $totalExpense = Finance::where('type', 'expense')->sum('amount');
+    $balance = $totalIncome - $totalExpense;
+
+    // Tiesiog atiduodame vaizdą naršyklei
+    return view('finances.pdf', compact('finances', 'totalIncome', 'totalExpense', 'balance'));
+}
+
 }
